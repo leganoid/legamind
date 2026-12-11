@@ -54,14 +54,32 @@ export default function ChatView(props: Props) {
   const [goalCriteria, setGoalCriteria] = createSignal("");
   const [goalMaxRounds, setGoalMaxRounds] = createSignal(3);
   const [goalPaused, setGoalPaused] = createSignal(false);
-  const [goal, setGoal] = createSignal<{
+  type GoalState = {
     objective: string;
     criteria: string;
     round: number;
     max: number;
     status: "running" | "paused" | "done" | "error";
     report: string;
-  } | null>(null);
+  };
+  const GOAL_KEY = "legamind.goal.v1";
+  const [goal, setGoal] = createSignal<GoalState | null>(null);
+  // Цель переживает перезапуск: сохраняем в localStorage, при загрузке — пауза.
+  createEffect(() => {
+    const state = goal();
+    if (!state) {
+      localStorage.removeItem(GOAL_KEY);
+      return;
+    }
+    try {
+      localStorage.setItem(
+        GOAL_KEY,
+        JSON.stringify({ ...state, sessionId: activeId() ?? "" }),
+      );
+    } catch {
+      // хранилище недоступно — работаем без персистентности
+    }
+  });
   const [sourcesByMessage, setSourcesByMessage] = createSignal<Record<string, SourceRow[]>>({});
   const [approval, setApproval] = createSignal<ToolApproval | null>(null);
   const [toolRuns, setToolRuns] = createSignal<ToolRunRow[] | null>(null);
@@ -845,6 +863,40 @@ export default function ChatView(props: Props) {
     const list = await api.sessionsList();
     if (list.length > 0) {
       await openSession(list[0].id);
+    }
+
+    // Восстановление цели после перезапуска приложения: панель в паузе,
+    // авто-продолжение только по явному нажатию «Продолжить».
+    try {
+      const raw = localStorage.getItem(GOAL_KEY);
+      if (raw) {
+        const stored = JSON.parse(raw) as Partial<GoalState> & { sessionId?: string };
+        const valid =
+          typeof stored.objective === "string" &&
+          stored.objective.trim() !== "" &&
+          typeof stored.round === "number" &&
+          typeof stored.max === "number" &&
+          stored.status !== "done";
+        if (valid) {
+          if (stored.sessionId && list.some((s) => s.id === stored.sessionId)) {
+            await openSession(stored.sessionId);
+          }
+          setGoal({
+            objective: stored.objective!,
+            criteria: stored.criteria ?? "",
+            round: stored.round!,
+            max: stored.max!,
+            status: "paused",
+            report: stored.report ?? "",
+          });
+          setGoalPaused(true);
+          setGoalOpen(true);
+        } else {
+          localStorage.removeItem(GOAL_KEY);
+        }
+      }
+    } catch {
+      localStorage.removeItem(GOAL_KEY);
     }
 
     const unlisteners: UnlistenFn[] = [];
