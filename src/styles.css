@@ -2348,3 +2348,27 @@ label.inline {
 .goal-status {
   font-weight: 600;
 }
+
+.audit-history {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.audit-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
+
+.audit-action {
+  color: var(--accent);
+  font-weight: 600;
+  min-width: 90px;
+}

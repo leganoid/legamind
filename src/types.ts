@@ -346,6 +346,11 @@ export interface ToolEventPayload {
   ok: boolean;
 }
 
+export interface AuditRow {
+  action: string;
+  detail: string;
+}
+
 export interface ToolRunRow {
   id: string;
   session_id: string;

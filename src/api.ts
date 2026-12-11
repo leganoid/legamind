@@ -31,6 +31,7 @@ import type {
   ModelInfo,
   RagConfig,
   TranslatedPrompt,
+  AuditRow,
   ToolPermissions,
   CloudConfig,
   CouncilOutcome,
@@ -192,6 +193,10 @@ export const api = {
   sessionPermissionsClear: (sessionId: string) =>
     invoke<void>("session_permissions_clear", { sessionId }),
   toolUndoLast: (sessionId: string) => invoke<string>("tool_undo_last", { sessionId }),
+  toolRollbackSession: (sessionId: string) =>
+    invoke<string>("tool_rollback_session", { sessionId }),
+  auditList: (sessionId: string, limit = 50) =>
+    invoke<AuditRow[]>("audit_list", { sessionId, limit }),
   ragReindex: (sessionId: string) => invoke<RagStats>("rag_reindex", { sessionId }),
   ragStatus: (sessionId: string) => invoke<RagStats>("rag_status", { sessionId }),
   ragGetEnabled: () => invoke<boolean>("rag_get_enabled"),

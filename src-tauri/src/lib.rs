@@ -435,6 +435,8 @@ pub fn run() {
             tools::tool_permissions_set,
             tools::tool_runs_list,
             tools::tool_undo_last,
+            tools::tool_rollback_session,
+            tools::audit_list,
             tools::session_permissions_clear,
             rag::rag_reindex,
             rag::rag_status,

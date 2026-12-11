@@ -1,0 +1,13 @@
+﻿    #[test]
+    fn debug_audit_env() {
+        let dir = crate::logging::log_dir();
+        println!("APPDATA env = {:?}", std::env::var("APPDATA"));
+        println!("log_dir = {:?}", dir);
+        println!("exists = {}", dir.exists());
+        crate::logging::log_line("audit.log", "session=debug-test-line write x");
+        let path = dir.join("audit.log");
+        println!("file exists = {}", path.exists());
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        println!("has debug line = {}", text.contains("debug-test-line"));
+        panic!("debug");
+    }

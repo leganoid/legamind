@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api } from "../api";
 import type {
+  AuditRow,
   ChatDeltaPayload,
   ChatDonePayload,
   ChatErrorPayload,
@@ -64,6 +65,8 @@ export default function ChatView(props: Props) {
   const [sourcesByMessage, setSourcesByMessage] = createSignal<Record<string, SourceRow[]>>({});
   const [approval, setApproval] = createSignal<ToolApproval | null>(null);
   const [toolRuns, setToolRuns] = createSignal<ToolRunRow[] | null>(null);
+  const [auditRows, setAuditRows] = createSignal<AuditRow[]>([]);
+  const [rollbackOpen, setRollbackOpen] = createSignal(false);
   const [ragEnabled, setRagEnabled] = createSignal(true);
   const [indexStats, setIndexStats] = createSignal<{ chunks: number; files: number } | null>(null);
   const [undoOpen, setUndoOpen] = createSignal(false);
@@ -279,6 +282,20 @@ export default function ChatView(props: Props) {
     if (!id) return;
     try {
       setToolRuns(await api.toolRunsList(id, 20));
+      setAuditRows(await api.auditList(id, 30));
+    } catch (err) {
+      setError(String(err));
+    }
+  };
+
+  const performRollback = async () => {
+    setRollbackOpen(false);
+    const id = activeId();
+    if (!id) return;
+    try {
+      setNotice(await api.toolRollbackSession(id));
+      await openToolHistory();
+      await refreshContext();
     } catch (err) {
       setError(String(err));
     }
@@ -1729,9 +1746,36 @@ export default function ChatView(props: Props) {
                 <p class="muted small">Пока пусто — модель ещё не вызывала инструменты.</p>
               </Show>
             </div>
+            <Show when={auditRows().length > 0}>
+              <div class="audit-history">
+                <strong>Журнал действий</strong>
+                <For each={auditRows()}>
+                  {(row) => (
+                    <div class="audit-row">
+                      <span class="audit-action">{row.action}</span>
+                      <span class="muted small mono">{row.detail}</span>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </Show>
+            <div class="row">
+              <button class="btn ghost" onClick={() => setRollbackOpen(true)}>
+                ↩ Откатить все изменения
+              </button>
+            </div>
           </div>
         </div>
       </Show>
+
+      <ConfirmDialog
+        open={rollbackOpen()}
+        title="Откатить все изменения сессии?"
+        message="Файлы, изменённые инструментами в этой сессии, вернутся к состоянию до правок. Отменённые ранее изменения не трогаются."
+        confirmLabel="Откатить"
+        onConfirm={() => void performRollback()}
+        onCancel={() => setRollbackOpen(false)}
+      />
     </div>
   );
 }

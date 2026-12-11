@@ -1487,6 +1487,34 @@ impl Db {
             .optional()?)
     }
 
+    pub fn tool_backup_pending_all(&self, session_id: &str) -> Result<Vec<ToolBackupRow>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(
+            "SELECT id, session_id, request_id, tool, action, path, target, backup_path,
+                    created, undone, created_at
+             FROM tool_backups WHERE session_id = ?1 AND undone = 0
+             ORDER BY rowid DESC",
+        )?;
+        let rows = stmt
+            .query_map(params![session_id], |row| {
+                Ok(ToolBackupRow {
+                    id: row.get(0)?,
+                    session_id: row.get(1)?,
+                    request_id: row.get(2)?,
+                    tool: row.get(3)?,
+                    action: row.get(4)?,
+                    path: row.get(5)?,
+                    target: row.get(6)?,
+                    backup_path: row.get(7)?,
+                    created: row.get::<_, i64>(8)? != 0,
+                    undone: row.get::<_, i64>(9)? != 0,
+                    created_at: row.get(10)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
     pub fn tool_backup_mark_undone(&self, id: &str) -> Result<()> {
         let conn = self.conn();
         conn.execute(

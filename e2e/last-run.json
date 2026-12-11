@@ -2,12 +2,12 @@
     {
         "step":  "Подготовка сессии и проекта",
         "ok":  true,
-        "detail":  "session=7f9db48f-3ff9-4d5b-a998-4ee9683ab189"
+        "detail":  "session=e041deee-3921-47aa-8ce4-00a256080e29"
     },
     {
         "step":  "Запуск приложения",
         "ok":  true,
-        "detail":  "pid=18396"
+        "detail":  "pid=13936"
     },
     {
         "step":  "Композер доступен (тур закрыт)",
@@ -37,17 +37,17 @@
     {
         "step":  "Ответ по RAG",
         "ok":  true,
-        "detail":  "assistant=E2E_RAG_TOKEN_246"
+        "detail":  "assistant=\u003cthink\u003e\nThe RAG fragment says: notes.md:1 contains \"# E2E\\n\\n���������� ����� �������: E2E_RAG_TOKEN_246.\" So answer one line.\n\nBut careful � should I read the file? The system says don\u0027t invent content; RAG fragment is given and relevant. But earlier in this session I wrote e2e-out.txt only. The RAG says the token. However, past conversation showed notes.md content varied (\"������� �������\"). Saf"
     },
     {
         "step":  "Учёт входных токенов",
         "ok":  true,
-        "detail":  "input=2997 output=73"
+        "detail":  "input=2921 output=513"
     },
     {
         "step":  "Перезапуск приложения",
         "ok":  true,
-        "detail":  "pid=5924"
+        "detail":  "pid=16428"
     },
     {
         "step":  "История сохранилась",
