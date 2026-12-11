@@ -2,12 +2,12 @@
     {
         "step":  "Подготовка сессии и проекта",
         "ok":  true,
-        "detail":  "session=e041deee-3921-47aa-8ce4-00a256080e29"
+        "detail":  "session=882a7ea3-e3a4-46eb-aedb-1155e029d0aa"
     },
     {
         "step":  "Запуск приложения",
         "ok":  true,
-        "detail":  "pid=13936"
+        "detail":  "pid=20272"
     },
     {
         "step":  "Композер доступен (тур закрыт)",
@@ -32,22 +32,22 @@
     {
         "step":  "RAG-индексация проекта",
         "ok":  true,
-        "detail":  "chunks=2 rag_token_chunks=1"
+        "detail":  "chunks=2 rag_token_chunks=2"
     },
     {
         "step":  "Ответ по RAG",
         "ok":  true,
-        "detail":  "assistant=\u003cthink\u003e\nThe RAG fragment says: notes.md:1 contains \"# E2E\\n\\n���������� ����� �������: E2E_RAG_TOKEN_246.\" So answer one line.\n\nBut careful � should I read the file? The system says don\u0027t invent content; RAG fragment is given and relevant. But earlier in this session I wrote e2e-out.txt only. The RAG says the token. However, past conversation showed notes.md content varied (\"������� �������\"). Saf"
+        "detail":  "assistant=\u003cthink\u003e\nThe RAG fragment shows notes.md line 1 with \"E2E_RAG_TOKEN_246\". But the known project context mentions notes.md contains \"������� �������\" � conflicting. However the RAG fragment is provided data. The token � E2E_RAG_TOKEN_246. Should I read the file first? The rule says don\u0027t invent file content � read first. But the RAG fragment gives it. Safer: read_file notes.md.\n\nGiven conciseness ru"
     },
     {
         "step":  "Учёт входных токенов",
         "ok":  true,
-        "detail":  "input=2921 output=513"
+        "detail":  "input=5417 output=443"
     },
     {
         "step":  "Перезапуск приложения",
         "ok":  true,
-        "detail":  "pid=16428"
+        "detail":  "pid=13084"
     },
     {
         "step":  "История сохранилась",
@@ -57,7 +57,7 @@
     {
         "step":  "Папка сессии",
         "ok":  true,
-        "detail":  "folder=E2E Folder"
+        "detail":  "btn=True edit=True save=True focus=False db=E2E Folder"
     },
     {
         "step":  "Запись после перезапуска без модалки",

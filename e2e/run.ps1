@@ -1,4 +1,4 @@
-# E2E-прогон Legamind (Windows UI Automation)
+﻿# E2E-прогон Legamind (Windows UI Automation)
 #
 # Запуск:  powershell -ExecutionPolicy Bypass -File e2e\run.ps1
 # Требует установленное приложение C:\Program Files\Legamind\legamind.exe
@@ -203,6 +203,7 @@ for ($i = 0; $i -lt 10; $i++) {
     Start-Sleep -Seconds 1
 }
 $folderOk = $false
+$folderDiag = "btn=$([bool]$folderBtn)"
 if ($folderBtn) {
     Invoke-Element $folderBtn | Out-Null
     $folderEdit = $null
@@ -211,13 +212,17 @@ if ($folderBtn) {
         $folderEdit = Find-Element (Get-Window) ([System.Windows.Automation.ControlType]::Edit) "*папки*"
         if ($folderEdit) { break }
     }
+    $folderDiag += " edit=$([bool]$folderEdit)"
     if ($folderEdit) {
         $folderEdit.SetFocus()
         Start-Sleep -Milliseconds 300
         [System.Windows.Forms.SendKeys]::SendWait("^a")
         [System.Windows.Forms.SendKeys]::SendWait("E2E Folder")
         Start-Sleep -Milliseconds 400
+        $typed = ""
+        try { $typed = $folderEdit.Current.Name } catch { $typed = "?" }
         $save = Find-Element (Get-Window) ([System.Windows.Automation.ControlType]::Button) "Сохранить"
+        $folderDiag += " save=$([bool]$save) focus=$([System.Windows.Forms.Form]::ActiveForm -ne $null)"
         if ($save) { Invoke-Element $save | Out-Null }
         Start-Sleep -Seconds 2
         for ($i = 0; $i -lt 10; $i++) {
@@ -226,9 +231,10 @@ if ($folderBtn) {
             Start-Sleep -Milliseconds 500
         }
         $folderOk = $folderFacts.folder -eq "E2E Folder"
+        $folderDiag += " db=$($folderFacts.folder)"
     }
 }
-Report "Папка сессии" $folderOk "folder=$($folderFacts.folder)"
+Report "Папка сессии" $folderOk $folderDiag
 
 # ---------------------------------------------------------------- 4. запись без модалки
 Send-Chat "Создай e2e-out2.txt с текстом E2E_WRITE_222."
