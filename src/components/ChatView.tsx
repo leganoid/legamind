@@ -64,11 +64,13 @@ export default function ChatView(props: Props) {
   };
   const GOAL_KEY = "legamind.goal.v1";
   const [goal, setGoal] = createSignal<GoalState | null>(null);
+  // Не удаляем сохранённую цель до завершения попытки восстановления в onMount.
+  const [goalRestored, setGoalRestored] = createSignal(false);
   // Цель переживает перезапуск: сохраняем в localStorage, при загрузке — пауза.
   createEffect(() => {
     const state = goal();
     if (!state) {
-      localStorage.removeItem(GOAL_KEY);
+      if (goalRestored()) localStorage.removeItem(GOAL_KEY);
       return;
     }
     try {
@@ -897,6 +899,8 @@ export default function ChatView(props: Props) {
       }
     } catch {
       localStorage.removeItem(GOAL_KEY);
+    } finally {
+      setGoalRestored(true);
     }
 
     const unlisteners: UnlistenFn[] = [];
