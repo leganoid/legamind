@@ -596,7 +596,7 @@ async fn run_chat(
                 },
             );
         }
-        let (web_block, sources) = crate::web::context_for(&state, &last_user).await;
+        let (web_block, mut sources) = crate::web::context_for(&state, &last_user).await;
 
         let session = state.db.session_get(&session_id)?;
         let mode = session.as_ref().map(|s| s.mode.as_str()).unwrap_or("chat");
@@ -688,6 +688,7 @@ async fn run_chat(
                 let mut conversation = messages.clone();
                 let mut history_runs = 0usize;
                 let mut rag_used = false;
+                let mut rag_hits: Vec<crate::db::RagHitRow> = Vec::new();
                 if let Some(system) = conversation.first_mut() {
                     system.content.push_str("\n\n");
                     system.content.push_str(&crate::tools::tools_prompt(&workdir, &trust));
@@ -707,15 +708,24 @@ async fn run_chat(
                         .unwrap_or(true);
                     if rag_enabled {
                         let _ = crate::rag::refresh_if_stale(&state.db, &workdir_path);
-                        if let Some(rag) =
+                        if let Some((rag, hits)) =
                             crate::rag::context_block_hybrid(&state, &workdir_path, &last_user, 5)
                                 .await
                         {
                             rag_used = true;
+                            rag_hits = hits;
                             system.content.push_str("\n\n");
                             system.content.push_str(&rag);
                         }
                     }
+                }
+                // RAG-фрагменты попадают в «Источники» сообщения наравне с веб-ссылками.
+                for hit in &rag_hits {
+                    sources.push(crate::web::WebResult {
+                        title: format!("{}:{}", hit.path, hit.line),
+                        url: hit.path.clone(),
+                        snippet: hit.content.chars().take(240).collect(),
+                    });
                 }
                 params.max_tokens = params.max_tokens.max(1536);
                 log_line(
