@@ -2,12 +2,12 @@
     {
         "step":  "Подготовка сессии и проекта",
         "ok":  true,
-        "detail":  "session=79d63cc9-e65a-4575-92c3-91074ec5bc7e"
+        "detail":  "session=54684fde-788e-41b0-bc01-da448c044d1b"
     },
     {
         "step":  "Запуск приложения",
         "ok":  true,
-        "detail":  "pid=9292"
+        "detail":  "pid=16928"
     },
     {
         "step":  "Композер доступен (тур закрыт)",
@@ -32,22 +32,22 @@
     {
         "step":  "RAG-индексация проекта",
         "ok":  true,
-        "detail":  "chunks=2 rag_token_chunks=4"
+        "detail":  "chunks=2 rag_token_chunks=1"
     },
     {
         "step":  "Ответ по RAG",
         "ok":  true,
-        "detail":  "assistant=\u003cthink\u003e\nThe tool result shows notes.md content: token E2E_RAG_TOKEN_246.\n\nAnswer one line.\n\nNote: file is 55 characters? Whatever. Just answer.\n\u003c/think\u003e\n\nE2E_RAG_TOKEN_246"
+        "detail":  "assistant=\u003cthink\u003e\nThe RAG fragment says notes.md:1 contains \"# E2E\" and \"���������� ����� �������: E2E_RAG_TOKEN_246.\" Answer one line.\n\nBut should I read the file to verify? The rules say don\u0027t invent file content � read first. But RAG fragment is provided as data with source. Answer concisely, referencing source.\n\nGiven the \"������\" skill � one line.\n\u003c/think\u003e\n\nE2E_RAG_TOKEN_246 [notes.md:1]"
     },
     {
         "step":  "Учёт входных токенов",
         "ok":  true,
-        "detail":  "input=5550 output=106"
+        "detail":  "input=5511 output=144"
     },
     {
         "step":  "Перезапуск приложения",
         "ok":  true,
-        "detail":  "pid=12792"
+        "detail":  "pid=15708"
     },
     {
         "step":  "История сохранилась",
